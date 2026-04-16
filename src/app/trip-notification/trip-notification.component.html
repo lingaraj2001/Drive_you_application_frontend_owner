@@ -1,0 +1,44 @@
+<!-- Trip notification overlay -->
+<div *ngIf="trip" class="fixed inset-0 bg-black/60 flex items-center justify-center z-[9999] px-5">
+
+  <div class="bg-white w-full max-w-sm rounded-2xl p-7 text-center shadow-[0_20px_60px_rgba(0,0,0,0.3)] animate-popIn">
+
+    <h2 class="text-xl font-bold text-slate-800 mb-5">🚗 New Trip Request</h2>
+
+    <div class="flex flex-col gap-3 text-left mb-6">
+
+      <div class="flex items-start gap-3 bg-slate-50 rounded-xl px-4 py-3">
+        <span class="text-slate-400 text-xs font-semibold uppercase tracking-wide w-16 flex-shrink-0 mt-0.5">Booking</span>
+        <span class="text-slate-800 font-bold text-sm">#{{ trip.booking_id }}</span>
+      </div>
+
+      <div class="flex items-start gap-3 bg-slate-50 rounded-xl px-4 py-3">
+        <span class="text-slate-400 text-xs font-semibold uppercase tracking-wide w-16 flex-shrink-0 mt-0.5">Pickup</span>
+        <span class="text-slate-700 text-sm leading-snug">{{ trip.pickup_address }}</span>
+      </div>
+
+      <div class="flex items-start gap-3 bg-slate-50 rounded-xl px-4 py-3">
+        <span class="text-slate-400 text-xs font-semibold uppercase tracking-wide w-16 flex-shrink-0 mt-0.5">Drop</span>
+        <span class="text-slate-700 text-sm leading-snug">{{ trip.drop_address }}</span>
+      </div>
+
+    </div>
+
+    <div class="flex gap-3">
+      <button
+        (click)="acceptTrip()"
+        [disabled]="isProcessing"
+        class="flex-1 py-3.5 bg-emerald-500 text-white font-bold text-[15px] rounded-xl border-none active:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+        {{ isProcessing ? '...' : 'Accept' }}
+      </button>
+
+      <button
+        (click)="cancelTrip()"
+        [disabled]="isProcessing"
+        class="flex-1 py-3.5 bg-red-500 text-white font-bold text-[15px] rounded-xl border-none active:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+        Cancel
+      </button>
+    </div>
+
+  </div>
+</div>

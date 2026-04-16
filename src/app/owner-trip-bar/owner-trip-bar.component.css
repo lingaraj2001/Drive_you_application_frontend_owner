@@ -1,0 +1,9 @@
+/* Only the slide-up entry animation — not expressible as a Tailwind utility */
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+.animate-slideUp {
+  animation: slideUp 0.3s ease both;
+}

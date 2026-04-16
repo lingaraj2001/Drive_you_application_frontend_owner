@@ -1,0 +1,461 @@
+<ion-content [fullscreen]="true">
+  <div class="min-h-screen bg-gradient-to-br from-[#667eea] to-[#764ba2] px-4 py-8 pb-28">
+    <div class="max-w-[900px] mx-auto bg-white rounded-[20px] shadow-[0_20px_60px_rgba(0,0,0,0.3)] overflow-hidden relative">
+
+      <!-- ── Title ── -->
+      <div class="text-center px-6 pt-8 pb-2">
+        <h1 class="text-[2rem] font-bold text-[#2d3748] m-0">Book Your Driver</h1>
+        <p class="text-[1rem] text-[#718096] m-0 mt-1">Enter your pickup and drop-off locations</p>
+      </div>
+
+      <!-- ── Form ── -->
+      <form [formGroup]="bookingForm" class="px-6 pt-5 pb-4">
+
+        <!-- From -->
+        <div class="mb-5">
+          <div class="relative flex items-center">
+            <svg class="absolute left-3.5 w-5 h-5 text-[#667eea] z-10 pointer-events-none"
+                 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="10" r="3"/>
+              <path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"/>
+            </svg>
+            <input
+              type="text"
+              placeholder="From location"
+              formControlName="from"
+              #fromInput
+              class="w-full py-3.5 pl-11 pr-12 text-[1rem] border-2 border-[#e2e8f0]
+                     rounded-xl outline-none transition-all duration-300 bg-[#f7fafc]
+                     focus:border-[#667eea] focus:bg-white
+                     focus:shadow-[0_0_0_3px_rgba(102,126,234,0.1)]
+                     placeholder:text-[#a0aec0]" />
+            <button
+              type="button"
+              (click)="useCurrentLocation()"
+              [disabled]="isLoadingRoute"
+              class="absolute right-2 w-9 h-9 bg-[#667eea] text-white border-none
+                     rounded-lg flex items-center justify-center cursor-pointer
+                     transition-all duration-300 hover:bg-[#5568d3] hover:scale-105
+                     disabled:bg-[#cbd5e0] disabled:cursor-not-allowed flex-shrink-0">
+              <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <p *ngIf="bookingForm.get('from')?.errors?.['invalid']"
+             class="text-[#f56565] text-[0.875rem] mt-1.5 ml-3 m-0">
+            Please select a valid location
+          </p>
+        </div>
+
+        <!-- To -->
+        <div class="mb-2">
+          <div class="relative flex items-center">
+            <svg class="absolute left-3.5 w-5 h-5 text-[#f56565] z-10 pointer-events-none"
+                 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <input
+              type="text"
+              placeholder="To location"
+              formControlName="to"
+              #toInput
+              class="w-full py-3.5 pl-11 pr-4 text-[1rem] border-2 border-[#e2e8f0]
+                     rounded-xl outline-none transition-all duration-300 bg-[#f7fafc]
+                     focus:border-[#667eea] focus:bg-white
+                     focus:shadow-[0_0_0_3px_rgba(102,126,234,0.1)]
+                     placeholder:text-[#a0aec0]" />
+          </div>
+          <p *ngIf="bookingForm.get('to')?.errors?.['invalid']"
+             class="text-[#f56565] text-[0.875rem] mt-1.5 ml-3 m-0">
+            Please select a valid location
+          </p>
+        </div>
+
+      </form>
+
+      <!-- ── Find Directions Button ── -->
+      <div *ngIf="fromLocation && toLocation && !showRouteDetails" class="px-6 pb-5">
+        <button
+          type="button"
+          (click)="findDirections()"
+          [disabled]="isLoadingRoute"
+          class="w-full py-4 text-[1rem] font-semibold text-white border-none rounded-xl
+                 cursor-pointer transition-all duration-300 flex items-center justify-center gap-3
+                 bg-gradient-to-r from-[#48bb78] to-[#38a169]
+                 shadow-[0_4px_15px_rgba(72,187,120,0.4)]
+                 hover:shadow-[0_6px_20px_rgba(72,187,120,0.6)] hover:-translate-y-0.5
+                 disabled:bg-[#cbd5e0] disabled:cursor-not-allowed disabled:shadow-none
+                 disabled:transform-none disabled:from-[#cbd5e0] disabled:to-[#cbd5e0]">
+          <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 11l19-9-9 19-2-8-8-2z"/>
+          </svg>
+          {{ isLoadingRoute ? 'Calculating Route...' : 'Find Directions' }}
+        </button>
+      </div>
+
+      <!-- ── Route Details ── -->
+      <div *ngIf="showRouteDetails" class="px-6 pb-5 animate-slide-down">
+        <h3 class="text-[1.25rem] font-semibold text-[#2d3748] m-0 mb-4">Route Information</h3>
+
+        <!-- Vehicle Selector -->
+        <div class="flex gap-3 mb-5">
+
+          <button *ngIf="carRoute"
+                  (click)="selectVehicle('car')"
+                  class="flex-1 flex items-center gap-3 p-4 border-2 rounded-xl cursor-pointer
+                         transition-all duration-300 hover:-translate-y-0.5
+                         hover:shadow-[0_4px_12px_rgba(0,0,0,0.1)]"
+                  [ngClass]="selectedVehicle === 'car'
+                    ? 'bg-gradient-to-br from-[#667eea] to-[#764ba2] border-[#667eea] text-white'
+                    : 'bg-[#f7fafc] border-[#e2e8f0] text-[#2d3748] hover:border-[#667eea]'">
+            <svg class="w-8 h-8 flex-shrink-0" xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="1" y="3" width="15" height="13"/>
+              <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+              <circle cx="5.5" cy="18.5" r="2.5"/>
+              <circle cx="18.5" cy="18.5" r="2.5"/>
+            </svg>
+            <div class="flex flex-col items-start text-left">
+              <span class="font-semibold text-[1rem]">Car</span>
+              <span class="text-[0.875rem] opacity-90">
+                {{ carRoute.distance }} • {{ carRoute.duration }}
+              </span>
+            </div>
+          </button>
+
+          <button *ngIf="bikeRoute"
+                  (click)="selectVehicle('bike')"
+                  class="flex-1 flex items-center gap-3 p-4 border-2 rounded-xl cursor-pointer
+                         transition-all duration-300 hover:-translate-y-0.5
+                         hover:shadow-[0_4px_12px_rgba(0,0,0,0.1)]"
+                  [ngClass]="selectedVehicle === 'bike'
+                    ? 'bg-gradient-to-br from-[#667eea] to-[#764ba2] border-[#667eea] text-white'
+                    : 'bg-[#f7fafc] border-[#e2e8f0] text-[#2d3748] hover:border-[#667eea]'">
+            <svg class="w-8 h-8 flex-shrink-0" xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="5.5" cy="17.5" r="3.5"/>
+              <circle cx="18.5" cy="17.5" r="3.5"/>
+              <path d="M12 2l-2 4h4l-2-4zM8 10h8"/>
+              <path d="M5.5 14l3-4h7l3 4"/>
+            </svg>
+            <div class="flex flex-col items-start text-left">
+              <span class="font-semibold text-[1rem]">Bike</span>
+              <span class="text-[0.875rem] opacity-90">
+                {{ bikeRoute.distance }} • {{ bikeRoute.duration }}
+              </span>
+            </div>
+          </button>
+
+        </div>
+
+        <!-- Route Summary -->
+        <div class="grid grid-cols-2 gap-4 bg-[#f7fafc] p-5 rounded-xl">
+          <div class="flex items-center gap-3">
+            <svg class="w-8 h-8 text-[#667eea] flex-shrink-0" xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            <div class="flex flex-col">
+              <span class="text-[0.875rem] text-[#718096] mb-0.5">Total Distance</span>
+              <span class="text-[1.125rem] font-semibold text-[#2d3748]">
+                {{ routeInfo?.distance }}
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <svg class="w-8 h-8 text-[#667eea] flex-shrink-0" xmlns="http://www.w3.org/2000/svg"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <div class="flex flex-col">
+              <span class="text-[0.875rem] text-[#718096] mb-0.5">Estimated Time</span>
+              <span class="text-[1.125rem] font-semibold text-[#2d3748]">
+                {{ routeInfo?.duration }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Nearby Drivers ── -->
+      <div *ngIf="nearbyDrivers.length > 0"
+           class="mx-6 mb-5 bg-gradient-to-br from-[#667eea] to-[#764ba2]
+                  rounded-xl p-5 text-white shadow-[0_4px_6px_rgba(102,126,234,0.2)]">
+        <div class="flex items-center gap-2.5 mb-4 text-[16px] font-semibold">
+          <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>{{ nearbyDrivers.length }} Driver(s) Nearby</span>
+        </div>
+        <div class="flex flex-col gap-2.5 max-h-[200px] overflow-y-auto">
+          <div *ngFor="let driver of nearbyDrivers"
+               class="flex items-center gap-3 bg-white/15 backdrop-blur-sm
+                      px-3 py-3 rounded-lg transition-all duration-300
+                      hover:bg-white/25 hover:translate-x-1">
+            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center
+                        shadow-[0_2px_8px_rgba(0,0,0,0.15)] flex-shrink-0">
+              <svg class="w-7 h-7 text-[#667eea]" xmlns="http://www.w3.org/2000/svg"
+                   viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+              </svg>
+            </div>
+            <div class="flex flex-col gap-1 flex-1">
+              <span class="text-[14px] font-semibold">{{ driver.distance }} km away</span>
+              <span class="text-[12px] opacity-90 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 bg-[#4ade80] rounded-full inline-block animate-pulse">
+                </span>
+                Available
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Map ── -->
+      <div class="mx-6 mb-5">
+        <div class="mb-3">
+          <h3 class="text-[1.25rem] font-semibold text-[#2d3748] m-0 mb-0.5">Your Route</h3>
+          <p class="text-[0.875rem] text-[#718096] m-0">
+            Review your pickup and drop-off locations
+          </p>
+          <div *ngIf="nearbyDrivers.length > 0"
+               class="flex items-center gap-2 mt-2 px-3.5 py-2.5 bg-[#eff6ff]
+                      border-l-[3px] border-[#667eea] rounded text-[13px] text-[#475569]">
+            <svg class="w-[18px] h-[18px] text-[#667eea] flex-shrink-0"
+                 xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            Blue circles show available drivers within 5km
+          </div>
+        </div>
+
+        <div class="rounded-xl overflow-hidden shadow-[0_4px_6px_rgba(0,0,0,0.1)]">
+          <google-map height="450px" width="100%" [center]="center" [zoom]="zoom"
+                      [options]="mapOptions">
+            <map-marker *ngIf="fromMarkerPosition" [position]="fromMarkerPosition"
+                        [options]="fromMarkerOptions">
+            </map-marker>
+            <map-marker *ngIf="toMarkerPosition" [position]="toMarkerPosition"
+                        [options]="toMarkerOptions">
+            </map-marker>
+            <map-marker *ngFor="let driver of nearbyDrivers"
+                        [position]="getDriverMarkerPosition(driver)"
+                        [options]="driverMarkerOptions"
+                        [title]="'Driver - ' + driver.distance + 'km away'">
+            </map-marker>
+            <map-directions-renderer
+              *ngIf="directionsResults$ | async as directionsResults"
+              [directions]="directionsResults"
+              [options]="directionsOptions">
+            </map-directions-renderer>
+          </google-map>
+        </div>
+      </div>
+
+      <!-- ── Book Button ── -->
+      <div class="px-6 pb-6">
+        <button
+          type="button"
+          [disabled]="!canBookRide() || isBooking"
+          (click)="onBookClick()"
+          class="w-full py-5 text-[1.125rem] font-semibold text-white border-none
+                 rounded-xl cursor-pointer transition-all duration-300
+                 flex items-center justify-center gap-3
+                 bg-gradient-to-r from-[#667eea] to-[#764ba2]
+                 shadow-[0_4px_15px_rgba(102,126,234,0.4)]
+                 hover:shadow-[0_6px_20px_rgba(102,126,234,0.6)] hover:-translate-y-0.5
+                 active:translate-y-0
+                 disabled:bg-[#cbd5e0] disabled:cursor-not-allowed disabled:shadow-none
+                 disabled:transform-none disabled:from-[#cbd5e0] disabled:to-[#cbd5e0]">
+          <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="1" y="3" width="15" height="13"/>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+            <circle cx="5.5" cy="18.5" r="2.5"/>
+            <circle cx="18.5" cy="18.5" r="2.5"/>
+          </svg>
+          {{ isBooking ? 'Booking...' : 'Book Ride Now' }}
+        </button>
+      </div>
+
+      <!-- ── Loading Overlay ── -->
+      <div *ngIf="isLoadingRoute"
+           class="absolute inset-0 bg-white/95 flex flex-col items-center justify-center
+                  gap-4 z-[1000] rounded-[20px]">
+        <div class="w-[50px] h-[50px] border-4 border-[#e2e8f0] border-t-[#667eea]
+                    rounded-full animate-spin"></div>
+        <p class="text-[1rem] text-[#667eea] font-semibold m-0">Calculating best route...</p>
+      </div>
+
+    </div>
+  </div>
+</ion-content>
+
+<!-- ══════════════════════════════════════
+     PRICING MODAL (outside ion-content)
+══════════════════════════════════════ -->
+<div *ngIf="showPricingPopup"
+     class="fixed inset-0 bg-black/55 backdrop-blur-sm flex items-end justify-center
+            z-[99999] animate-fade-in"
+     (click)="showPricingPopup = false">
+
+  <div class="w-full max-w-[520px] bg-white rounded-t-[28px] pb-8
+              shadow-[0_-8px_40px_rgba(0,0,0,0.18)] overflow-hidden
+              animate-slide-up-modal"
+       (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="flex items-center gap-3.5 px-5 py-5 border-b border-[#f1f5f9]">
+      <div class="text-[32px] w-[52px] h-[52px] bg-[#f0f0ff] rounded-2xl
+                  flex items-center justify-center flex-shrink-0">
+        🚗
+      </div>
+      <div class="flex-1">
+        <h3 class="text-[18px] font-extrabold text-[#0f172a] m-0 mb-0.5 tracking-tight">
+          Trip Estimate
+        </h3>
+        <p class="text-[13px] text-[#94a3b8] m-0">Review your fare before confirming</p>
+      </div>
+      <button
+        (click)="showPricingPopup = false"
+        class="w-8 h-8 bg-[#f1f5f9] border-none rounded-full text-[13px] text-[#64748b]
+               cursor-pointer flex items-center justify-center transition-all duration-200
+               hover:bg-[#e2e8f0] hover:text-[#1e293b] flex-shrink-0">
+        ✕
+      </button>
+    </div>
+
+    <!-- Fare Amount -->
+    <div class="text-center py-7 px-5 bg-gradient-to-br from-[#4F46E5] to-[#7C3AED]
+                relative overflow-hidden">
+      <div class="absolute top-[-30px] right-[-30px] w-[120px] h-[120px] rounded-full
+                  bg-white/[0.08] pointer-events-none"></div>
+      <div class="absolute bottom-[-20px] left-[-20px] w-[80px] h-[80px] rounded-full
+                  bg-white/[0.06] pointer-events-none"></div>
+      <p class="text-[12px] font-semibold text-white/70 uppercase tracking-[1px] mb-2 m-0
+                relative z-10">
+        Estimated Fare
+      </p>
+      <div class="flex items-start justify-center gap-1 relative z-10 mb-2.5">
+        <span class="text-[28px] font-bold text-white/85 mt-2 leading-none">₹</span>
+        <span class="text-[64px] font-black text-white leading-none tracking-[-2px]">
+          {{ fareInfo.estimated_fare }}
+        </span>
+      </div>
+      <div *ngIf="fareInfo.demand_multiplier > 1"
+           class="inline-flex items-center gap-1 bg-red-500/25 border border-red-400/40
+                  text-[#fca5a5] px-3 py-1 rounded-full text-[12px] font-semibold
+                  relative z-10">
+        ⚡ {{ fareInfo.demand_multiplier }}x surge pricing active
+      </div>
+      <div *ngIf="fareInfo.demand_multiplier <= 1"
+           class="inline-flex items-center gap-1 bg-emerald-500/25 border border-emerald-400/40
+                  text-[#6ee7b7] px-3 py-1 rounded-full text-[12px] font-semibold
+                  relative z-10">
+        ✓ Normal pricing
+      </div>
+    </div>
+
+    <!-- Fare Breakdown -->
+    <div class="px-5 pt-4">
+      <p class="text-[11px] font-bold text-[#94a3b8] uppercase tracking-[0.8px] mb-3.5 m-0">
+        Fare Breakdown
+      </p>
+
+      <div class="flex items-center justify-between py-2.5">
+        <div class="flex items-center gap-2.5 text-[14px] text-[#475569] font-medium">
+          <span class="text-[16px] w-7 h-7 bg-[#f8fafc] rounded-lg flex items-center
+                       justify-center">📍</span>
+          Distance
+        </div>
+        <span class="text-[14px] font-bold text-[#1e293b]">{{ fareInfo.distance }} km</span>
+      </div>
+
+      <div *ngIf="fareInfo.duration_mins" class="flex items-center justify-between py-2.5">
+        <div class="flex items-center gap-2.5 text-[14px] text-[#475569] font-medium">
+          <span class="text-[16px] w-7 h-7 bg-[#f8fafc] rounded-lg flex items-center
+                       justify-center">⏱</span>
+          Duration
+        </div>
+        <span class="text-[14px] font-bold text-[#1e293b]">
+          ~{{ fareInfo.duration_mins | number:'1.0-0' }} mins
+        </span>
+      </div>
+
+      <div *ngIf="fareInfo.demand_multiplier > 1"
+           class="flex items-center justify-between py-2.5">
+        <div class="flex items-center gap-2.5 text-[14px] text-[#475569] font-medium">
+          <span class="text-[16px] w-7 h-7 bg-[#f8fafc] rounded-lg flex items-center
+                       justify-center">⚡</span>
+          Surge Multiplier
+        </div>
+        <span class="text-[14px] font-bold text-[#ef4444]">
+          {{ fareInfo.demand_multiplier }}x
+        </span>
+      </div>
+
+      <div class="h-px bg-[#f1f5f9] my-1.5"></div>
+
+      <div class="flex items-center justify-between py-2.5">
+        <div class="flex items-center gap-2.5 text-[15px] text-[#1e293b] font-bold">
+          <span class="text-[16px] w-7 h-7 bg-[#f8fafc] rounded-lg flex items-center
+                       justify-center">💳</span>
+          Total Estimate
+        </div>
+        <span class="text-[18px] font-black text-[#4F46E5]">
+          ₹{{ fareInfo.estimated_fare }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Info Note -->
+    <div class="mx-5 mt-4 bg-[#f8fafc] rounded-xl px-3.5 py-2.5
+                flex items-center gap-2 text-[12px] text-[#64748b] leading-relaxed">
+      <span>ℹ️</span>
+      <span>Final fare may vary slightly based on actual route taken</span>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex gap-3 px-5 mt-4">
+      <button
+        (click)="showPricingPopup = false"
+        class="flex-1 py-3.5 bg-[#f1f5f9] border-none rounded-[14px] text-[15px]
+               font-bold text-[#64748b] cursor-pointer transition-all duration-200
+               hover:bg-[#e2e8f0] hover:text-[#475569]">
+        Cancel
+      </button>
+      <button
+        (click)="confirmBooking()"
+        class="flex-[2] py-3.5 px-5 bg-gradient-to-r from-[#4F46E5] to-[#7C3AED]
+               border-none rounded-[14px] text-[15px] font-extrabold text-white
+               cursor-pointer flex items-center justify-center gap-2
+               shadow-[0_4px_15px_rgba(79,70,229,0.4)]
+               transition-all duration-200 tracking-tight
+               hover:shadow-[0_6px_20px_rgba(79,70,229,0.5)] hover:-translate-y-0.5
+               active:translate-y-0">
+        <span>Confirm Ride</span>
+        <svg class="w-[18px] h-[18px] transition-transform duration-200 hover:translate-x-1"
+             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+    </div>
+
+  </div>
+</div>

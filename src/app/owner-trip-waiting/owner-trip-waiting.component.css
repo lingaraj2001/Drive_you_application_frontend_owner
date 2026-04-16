@@ -1,0 +1,39 @@
+/* Ionic content background passthrough */
+ion-content {
+  --background: transparent;
+}
+
+/* ── Car animation keyframes ── */
+@keyframes roadMove {
+  0%   { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(-60px); opacity: 0; }
+}
+.animate-roadMove {
+  animation: roadMove 1s linear infinite;
+}
+
+@keyframes carBounce {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-4px); }
+}
+.animate-carBounce {
+  animation: carBounce 0.5s ease-in-out infinite alternate;
+}
+
+/* ── Pulse rings ── */
+@keyframes pulseRing {
+  0%   { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+.animate-pulseRing {
+  animation: pulseRing 1.5s ease-out infinite;
+}
+
+/* ── Poll dot pulse ── */
+@keyframes pollPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(1.4); }
+}
+.animate-pollPulse {
+  animation: pollPulse 1.5s ease-in-out infinite;
+}

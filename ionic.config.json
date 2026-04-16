@@ -1,0 +1,7 @@
+{
+  "name": "owner_mobile_app",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

@@ -1,0 +1,301 @@
+<ion-content class="bg-gradient-to-br from-[#667eea] via-[#764ba2] to-[#667eea]">
+  <div class="min-h-screen flex flex-col items-center justify-start px-4 py-6 gap-4">
+
+    <!-- ── PHASE: searching / retry ── -->
+    <ng-container *ngIf="phase === 'searching' || phase === 'retry'">
+      <div class="bg-white rounded-3xl px-7 py-9 w-full max-w-sm flex flex-col items-center gap-6 shadow-[0_20px_60px_rgba(0,0,0,0.2)]">
+
+        <!-- Header -->
+        <div class="text-center">
+          <h1 class="text-[22px] font-bold text-slate-800 mb-1.5">
+            {{ phase === 'retry' ? 'Still Searching...' : 'Finding Your Driver' }}
+          </h1>
+          <p class="text-sm text-slate-500">
+            {{ phase === 'retry' ? 'Extending search for 2 more minutes' : "Sit tight! We're finding a driver near you" }}
+          </p>
+        </div>
+
+        <!-- Car Animation -->
+        <div class="relative w-full h-14 flex items-center justify-center">
+          <div class="absolute bottom-0 w-full h-2 bg-slate-200 rounded flex items-center gap-5 px-2.5 overflow-hidden">
+            <div class="w-7 h-[3px] bg-slate-400 rounded animate-roadMove"></div>
+            <div class="w-7 h-[3px] bg-slate-400 rounded animate-roadMove [animation-delay:0.33s]"></div>
+            <div class="w-7 h-[3px] bg-slate-400 rounded animate-roadMove [animation-delay:0.66s]"></div>
+          </div>
+          <div class="text-4xl z-10 animate-carBounce">🚗</div>
+          <div class="absolute right-[30%] bottom-3">
+            <span class="absolute w-5 h-5 -left-2.5 -top-2.5 rounded-full border-2 border-[#667eea] animate-pulseRing"></span>
+            <span class="absolute w-[35px] h-[35px] -left-[17px] -top-[17px] rounded-full border-2 border-[#667eea] animate-pulseRing [animation-delay:0.3s]"></span>
+            <span class="absolute w-[50px] h-[50px] -left-[25px] -top-[25px] rounded-full border-2 border-[#667eea] animate-pulseRing [animation-delay:0.6s]"></span>
+          </div>
+        </div>
+
+        <!-- Circular Timer -->
+        <div class="relative w-36 h-36 flex items-center justify-center">
+          <svg class="absolute top-0 left-0 w-full h-full -rotate-90" viewBox="0 0 120 120">
+            <circle class="fill-none stroke-slate-100 stroke-[8]" cx="60" cy="60" r="52"/>
+            <circle
+              class="fill-none stroke-[8] stroke-linecap-round transition-[stroke-dashoffset] duration-1000 ease-linear"
+              [class]="phase === 'retry' ? 'stroke-amber-400' : 'stroke-[#667eea]'"
+              cx="60" cy="60" r="52"
+              stroke-dasharray="326.7"
+              [style.stroke-dashoffset]="326.7 - (326.7 * timerPercent / 100)">
+            </circle>
+          </svg>
+          <div class="flex flex-col items-center z-10">
+            <span class="text-[28px] font-bold text-slate-800 leading-none">{{ timerDisplay }}</span>
+            <span class="text-[11px] text-slate-400 mt-0.5">remaining</span>
+          </div>
+        </div>
+
+        <!-- Trip Summary -->
+        <div class="w-full bg-slate-50 rounded-2xl px-[18px] py-4 border border-slate-200">
+          <div class="flex items-start gap-3 py-1.5">
+            <span class="w-3 h-3 rounded-full bg-emerald-500 flex-shrink-0 mt-1"></span>
+            <div>
+              <div class="text-[11px] text-slate-400 uppercase tracking-wide">Pickup</div>
+              <div class="text-[13px] font-medium text-slate-800 leading-snug mt-0.5">{{ pickupAddress }}</div>
+            </div>
+          </div>
+          <div class="h-5 w-0.5 bg-slate-200 ml-[5px] rounded"></div>
+          <div class="flex items-start gap-3 py-1.5">
+            <span class="w-3 h-3 rounded-full bg-red-500 flex-shrink-0 mt-1"></span>
+            <div>
+              <div class="text-[11px] text-slate-400 uppercase tracking-wide">Drop-off</div>
+              <div class="text-[13px] font-medium text-slate-800 leading-snug mt-0.5">{{ dropAddress }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cancel -->
+        <button
+          (click)="cancelBookingAndRedirect()"
+          class="w-full py-3.5 bg-red-50 border border-red-200 text-red-600 font-semibold text-[15px] rounded-xl active:bg-red-100 transition-colors">
+          Cancel Booking
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- ── MAP (shown when driver accepted / otp / trip_started) ── -->
+    <div *ngIf="showMap" class="w-full max-w-sm rounded-2xl overflow-hidden border border-slate-200 shadow-lg">
+      <div class="bg-indigo-600 text-white text-[13px] font-semibold text-center py-2.5 px-4">
+        <span *ngIf="phase === 'driver_accepted'">🚗 Driver is on the way</span>
+        <span *ngIf="phase === 'otp_received'">📍 Driver has arrived</span>
+        <span *ngIf="phase === 'trip_started'">🛣️ Trip in progress</span>
+      </div>
+      <div class="w-full h-[220px]">
+        <google-map height="220px" width="100%" [center]="center" [zoom]="zoom" [options]="mapOptions">
+          <map-marker *ngIf="driverPosition" [position]="driverPosition" [options]="driverMarkerOptions"></map-marker>
+          <map-marker *ngIf="ownerPosition" [position]="ownerPosition" [options]="ownerMarkerOptions"></map-marker>
+          <map-directions-renderer
+            *ngIf="directionsResults$ | async as dir"
+            [directions]="dir"
+            [options]="{ suppressMarkers: true, polylineOptions: { strokeColor: '#4F46E5', strokeWeight: 5 } }">
+          </map-directions-renderer>
+        </google-map>
+      </div>
+    </div>
+
+    <!-- ── PHASE: driver_accepted ── -->
+    <ng-container *ngIf="phase === 'driver_accepted'">
+      <div class="bg-white rounded-3xl px-7 py-9 w-full max-w-sm flex flex-col items-center gap-5 shadow-[0_20px_60px_rgba(0,0,0,0.2)] text-center">
+        <div class="text-[56px] leading-none">🎉</div>
+        <h2 class="text-[22px] font-bold text-slate-800">Driver Found!</h2>
+        <p class="text-sm text-slate-500">Your driver is on the way to your pickup location</p>
+
+        <!-- Driver card -->
+        <div class="w-full bg-slate-50 rounded-2xl px-[18px] py-4 flex items-center gap-3.5 border border-slate-200">
+          <div class="text-[36px] flex-shrink-0">🧑‍✈️</div>
+          <div class="flex-1 text-left">
+            <div class="text-[16px] font-bold text-slate-800">{{ driverName }}</div>
+            <div class="text-[13px] text-slate-500 mt-0.5">{{ driverPhone }}</div>
+          </div>
+          <button (click)="callDriver()" class="flex items-center gap-1.5 bg-indigo-600 text-white border-none rounded-xl px-3.5 py-2.5 text-[13px] font-semibold flex-shrink-0 active:bg-indigo-700 transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            Call Driver
+          </button>
+        </div>
+
+        <!-- Trip summary -->
+        <div class="w-full bg-slate-50 rounded-2xl px-[18px] py-4 border border-slate-200">
+          <div class="flex items-start gap-3 py-1.5">
+            <span class="w-3 h-3 rounded-full bg-emerald-500 flex-shrink-0 mt-1"></span>
+            <div class="text-left">
+              <div class="text-[11px] text-slate-400 uppercase tracking-wide">Pickup</div>
+              <div class="text-[13px] font-medium text-slate-800 leading-snug mt-0.5">{{ pickupAddress }}</div>
+            </div>
+          </div>
+          <div class="h-5 w-0.5 bg-slate-200 ml-[5px] rounded"></div>
+          <div class="flex items-start gap-3 py-1.5">
+            <span class="w-3 h-3 rounded-full bg-red-500 flex-shrink-0 mt-1"></span>
+            <div class="text-left">
+              <div class="text-[11px] text-slate-400 uppercase tracking-wide">Drop-off</div>
+              <div class="text-[13px] font-medium text-slate-800 leading-snug mt-0.5">{{ dropAddress }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Polling hint -->
+        <div class="flex items-center gap-2 text-[13px] text-slate-400">
+          <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pollPulse"></div>
+          <span>Waiting for driver to arrive...</span>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ── PHASE: otp_received ── -->
+    <ng-container *ngIf="phase === 'otp_received'">
+      <div class="bg-white rounded-3xl px-7 py-9 w-full max-w-sm flex flex-col items-center gap-5 shadow-[0_20px_60px_rgba(0,0,0,0.2)] text-center">
+        <div class="text-[56px] leading-none">📍</div>
+        <h2 class="text-[22px] font-bold text-slate-800">Driver Has Arrived!</h2>
+        <p class="text-sm text-slate-500">Share this OTP with your driver to start the trip</p>
+
+        <!-- OTP card -->
+        <div class="w-full bg-gradient-to-br from-[#667eea] to-[#764ba2] rounded-2xl px-5 py-6 text-white">
+          <div class="text-[12px] tracking-widest uppercase opacity-80 mb-3.5">Your OTP</div>
+          <div class="flex gap-2.5 justify-center mb-3.5">
+            <span
+              *ngFor="let digit of otp.split('')"
+              class="w-11 h-[52px] bg-white/20 border-2 border-white/50 rounded-xl flex items-center justify-center text-2xl font-extrabold text-white">
+              {{ digit }}
+            </span>
+          </div>
+          <div class="text-[12px] opacity-75">This OTP was also sent to your registered phone number</div>
+        </div>
+
+        <!-- Driver compact card -->
+        <div class="w-full bg-slate-50 rounded-2xl px-4 py-3 flex items-center gap-3.5 border border-slate-200">
+          <div class="text-[36px] flex-shrink-0">🧑‍✈️</div>
+          <div class="flex-1 text-left">
+            <div class="text-[16px] font-bold text-slate-800">{{ driverName }}</div>
+            <div class="text-[13px] text-slate-500 mt-0.5">{{ driverPhone }}</div>
+          </div>
+          <button (click)="callDriver()" class="flex items-center gap-1.5 bg-indigo-600 text-white border-none rounded-xl px-3.5 py-2.5 text-[13px] font-semibold flex-shrink-0 active:bg-indigo-700 transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            Call
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ── PHASE: trip_started ── -->
+    <ng-container *ngIf="phase === 'trip_started'">
+      <div class="bg-white rounded-3xl px-7 py-9 w-full max-w-sm flex flex-col items-center gap-5 shadow-[0_20px_60px_rgba(0,0,0,0.2)] text-center">
+        <div class="text-[56px] leading-none">🚀</div>
+        <h2 class="text-[22px] font-bold text-slate-800">Trip In Progress</h2>
+        <p class="text-sm text-slate-500">Your driver is taking you to your destination</p>
+
+        <!-- Trip summary -->
+        <div class="w-full bg-slate-50 rounded-2xl px-[18px] py-4 border border-slate-200">
+          <div class="flex items-start gap-3 py-1.5">
+            <span class="w-3 h-3 rounded-full bg-emerald-500 flex-shrink-0 mt-1"></span>
+            <div class="text-left">
+              <div class="text-[11px] text-slate-400 uppercase tracking-wide">From</div>
+              <div class="text-[13px] font-medium text-slate-800 leading-snug mt-0.5">{{ pickupAddress }}</div>
+            </div>
+          </div>
+          <div class="h-5 w-0.5 bg-slate-200 ml-[5px] rounded"></div>
+          <div class="flex items-start gap-3 py-1.5">
+            <span class="w-3 h-3 rounded-full bg-red-500 flex-shrink-0 mt-1"></span>
+            <div class="text-left">
+              <div class="text-[11px] text-slate-400 uppercase tracking-wide">To</div>
+              <div class="text-[13px] font-medium text-slate-800 leading-snug mt-0.5">{{ dropAddress }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Driver compact -->
+        <div class="w-full bg-slate-50 rounded-2xl px-4 py-3 flex items-center gap-3.5 border border-slate-200">
+          <div class="text-[36px] flex-shrink-0">🧑‍✈️</div>
+          <div class="flex-1 text-left">
+            <div class="text-[16px] font-bold text-slate-800">{{ driverName }}</div>
+          </div>
+          <button (click)="callDriver()" class="flex items-center gap-1.5 bg-indigo-600 text-white border-none rounded-xl px-3.5 py-2.5 text-[13px] font-semibold flex-shrink-0 active:bg-indigo-700 transition-colors">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            Call
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-[13px] text-slate-400">
+          <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pollPulse"></div>
+          <span>Tracking your trip...</span>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ── PHASE: trip_completed ── -->
+    <ng-container *ngIf="phase === 'trip_completed'">
+      <div class="bg-white rounded-3xl px-7 py-9 w-full max-w-sm flex flex-col items-center gap-5 shadow-[0_20px_60px_rgba(0,0,0,0.2)] text-center">
+        <div class="text-[56px] leading-none">✅</div>
+        <h2 class="text-[22px] font-bold text-slate-800">Trip Completed!</h2>
+        <p class="text-sm text-slate-500">Thank you for using DriveYou</p>
+
+        <!-- Fare loading -->
+        <div *ngIf="isFetchingFare" class="flex flex-col items-center gap-3 py-5 text-slate-500 text-sm">
+          <div class="w-8 h-8 border-[3px] border-slate-200 border-t-[#667eea] rounded-full animate-spin"></div>
+          <p>Calculating fare...</p>
+        </div>
+
+        <!-- Fare card -->
+        <div *ngIf="fareData && !isFetchingFare" class="w-full bg-slate-50 rounded-2xl p-5 border border-slate-200 text-left">
+          <div class="text-[14px] font-bold text-slate-500 uppercase tracking-wide mb-3.5">Trip Summary</div>
+
+          <div class="flex justify-between items-center py-2">
+            <span class="text-[14px] text-slate-500">Total Fare</span>
+            <span class="text-[22px] font-extrabold text-indigo-600">₹{{ fareData.total_fare || fareData.total_amount }}</span>
+          </div>
+          <div class="h-px bg-slate-200 my-1.5"></div>
+
+          <div *ngIf="fareData.distance_charge" class="flex justify-between items-center py-2">
+            <span class="text-[14px] text-slate-500">Distance Charge</span>
+            <span class="text-[14px] font-semibold text-slate-800">₹{{ fareData.distance_charge }}</span>
+          </div>
+          <div *ngIf="fareData.time_charge" class="flex justify-between items-center py-2">
+            <span class="text-[14px] text-slate-500">Time Charge</span>
+            <span class="text-[14px] font-semibold text-slate-800">₹{{ fareData.time_charge }}</span>
+          </div>
+          <div *ngIf="fareData.distance_km" class="flex justify-between items-center py-2">
+            <span class="text-[14px] text-slate-500">Distance Covered</span>
+            <span class="text-[14px] font-semibold text-slate-800">{{ fareData.distance_km }} km</span>
+          </div>
+          <div *ngIf="fareData.duration_minutes" class="flex justify-between items-center py-2">
+            <span class="text-[14px] text-slate-500">Trip Duration</span>
+            <span class="text-[14px] font-semibold text-slate-800">{{ fareData.duration_minutes }} mins</span>
+          </div>
+        </div>
+
+        <button
+          (click)="bookAgain()"
+          class="w-full py-[15px] bg-gradient-to-br from-[#667eea] to-[#764ba2] text-white border-none rounded-2xl text-[16px] font-bold shadow-[0_4px_15px_rgba(102,126,234,0.4)] active:opacity-90 transition-opacity">
+          Book Another Ride
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- ── PHASE: cancelled ── -->
+    <ng-container *ngIf="phase === 'cancelled'">
+      <div class="bg-white rounded-3xl px-7 py-9 w-full max-w-sm flex flex-col items-center gap-5 shadow-[0_20px_60px_rgba(0,0,0,0.2)] text-center">
+        <div class="text-[56px] leading-none">😔</div>
+        <h2 class="text-[22px] font-bold text-slate-800">No Drivers Available</h2>
+        <p class="text-sm text-slate-500">We couldn't find a driver in your area. Please try again.</p>
+        <button
+          (click)="bookAgain()"
+          class="w-full py-[15px] bg-gradient-to-br from-[#667eea] to-[#764ba2] text-white border-none rounded-2xl text-[16px] font-bold shadow-[0_4px_15px_rgba(102,126,234,0.4)] active:opacity-90 transition-opacity">
+          Try Again
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- ETA badge -->
+    <div *ngIf="eta" class="bg-white/20 backdrop-blur-sm text-white text-sm font-medium px-4 py-2 rounded-full">
+      Driver arriving in: <strong>{{ eta }}</strong>
+    </div>
+
+  </div>
+</ion-content>

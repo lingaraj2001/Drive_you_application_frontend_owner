@@ -1,0 +1,13 @@
+/*
+  login.component.css — Owner App
+  All design is handled by Tailwind.
+  animate-fade-in-up is already registered in tailwind.config.js.
+*/
+
+ion-content {
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --background: #0a0a0a;
+}

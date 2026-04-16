@@ -1,0 +1,64 @@
+<!-- Global Bottom Navigation Bar -->
+<!-- Only show when not on active-trip or owner-waiting pages -->
+<div *ngIf="isVisible"
+     class="fixed bottom-0 left-0 right-0 z-[9998]
+            flex items-stretch bg-[#1a1f3a] border-t-2 border-[#2a3556]
+            safe-area-bottom">
+
+  <!-- Home -->
+  <a routerLink="/"
+     routerLinkActive="nav-active"
+     [routerLinkActiveOptions]="{exact: true}"
+     class="nav-tab">
+    <svg class="nav-icon" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+    </svg>
+    <span class="nav-label">Home</span>
+  </a>
+
+  <!-- Trips (Driver Dashboard) -->
+  <a routerLink="/owner/book"
+     routerLinkActive="nav-active"
+     class="nav-tab">
+    <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <rect x="2" y="7" width="20" height="14" rx="2"/>
+      <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+    </svg>
+    <span class="nav-label">Book</span>
+  </a>
+
+  <!-- Book -->
+  <a routerLink="/owner/book"
+     routerLinkActive="nav-active"
+     class="nav-tab">
+    <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 8v4l3 3"/>
+    </svg>
+    <span class="nav-label">Book</span>
+  </a>
+
+  <!-- Login -->
+  <a routerLink="/user-login"
+     routerLinkActive="nav-active"
+     class="nav-tab">
+    <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+      <polyline points="10 17 15 12 10 7"/>
+      <line x1="15" y1="12" x2="3" y2="12"/>
+    </svg>
+    <span class="nav-label">Login</span>
+  </a>
+
+  <!-- Profile / Sign Up -->
+  <a routerLink="/register"
+     routerLinkActive="nav-active"
+     class="nav-tab">
+    <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+      <circle cx="12" cy="7" r="4"/>
+    </svg>
+    <span class="nav-label">Sign Up</span>
+  </a>
+
+</div>

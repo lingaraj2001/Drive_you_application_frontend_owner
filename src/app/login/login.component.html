@@ -1,0 +1,129 @@
+<ion-content [fullscreen]="true">
+  <div class="min-h-screen bg-gradient-to-br from-[#0a0a0a] via-[#1a1a2e] to-[#0a0a0a]
+              flex items-center justify-center px-5 py-5 relative overflow-hidden">
+
+    <!-- Decorative blobs -->
+    <div class="absolute top-[-200px] right-[-200px] w-[500px] h-[500px] rounded-full
+                pointer-events-none"
+         style="background: radial-gradient(circle, rgba(0,234,255,0.1), transparent)">
+    </div>
+    <div class="absolute bottom-[-150px] left-[-150px] w-[400px] h-[400px] rounded-full
+                pointer-events-none"
+         style="background: radial-gradient(circle, rgba(0,102,255,0.08), transparent)">
+    </div>
+
+    <!-- Login Card -->
+    <div class="w-full max-w-[500px] bg-gradient-to-br from-[#16213e] to-[#1a1a2e]
+                border-2 border-[#00eaff] rounded-[20px] px-10 py-[50px] relative z-10
+                shadow-[0_20px_60px_rgba(0,234,255,0.2)] animate-fade-in-up
+                max-md:px-8 max-md:py-10 max-sm:px-5 max-sm:py-8">
+
+      <!-- Title -->
+      <h1 class="text-center text-[2rem] font-bold mb-10 tracking-tight
+                 bg-gradient-to-r from-[#00eaff] to-[#0066ff] bg-clip-text text-transparent
+                 max-md:text-[1.75rem] max-md:mb-8 max-sm:text-[1.5rem]">
+        Welcome to Drive You
+      </h1>
+
+      <form [formGroup]="login" (ngSubmit)="user_login()">
+        <div class="flex flex-col gap-5 items-center">
+
+          <!-- Phone Number -->
+          <div class="w-full max-w-[380px] flex flex-col gap-1.5">
+            <label class="text-[#b0b0b0] text-[0.95rem] font-medium">Phone Number</label>
+            <input
+              type="number"
+              formControlName="phone_no"
+              autocomplete="off"
+              placeholder="Enter your phone number"
+              class="bg-white/5 border-2 border-[rgba(0,234,255,0.3)] rounded-[10px]
+                     px-4 py-3 text-white placeholder-[#808080] outline-none
+                     transition-all duration-300 caret-[#00eaff]
+                     hover:bg-white/[0.08] hover:border-[rgba(0,234,255,0.5)]
+                     focus:border-[#00eaff] focus:shadow-[0_0_8px_rgba(0,234,255,0.3)]
+                     [appearance:textfield]
+                     [&::-webkit-inner-spin-button]:appearance-none
+                     [&::-webkit-outer-spin-button]:appearance-none" />
+            <span
+              *ngIf="login.get('phone_no')?.touched && login.get('phone_no')?.hasError('required')"
+              class="text-[#ff4444] text-[0.85rem]">
+              Phone number is required.
+            </span>
+            <span
+              *ngIf="login.get('phone_no')?.touched && login.get('phone_no')?.hasError('pattern')"
+              class="text-[#ff4444] text-[0.85rem]">
+              Enter a valid 10-digit phone number.
+            </span>
+          </div>
+
+          <!-- Password -->
+          <div class="w-full max-w-[380px] flex flex-col gap-1.5">
+            <label class="text-[#b0b0b0] text-[0.95rem] font-medium">Password</label>
+            <div class="relative">
+              <input
+                [type]="passwordVisible ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="new-password"
+                placeholder="Enter your password"
+                class="w-full bg-white/5 border-2 border-[rgba(0,234,255,0.3)] rounded-[10px]
+                       px-4 py-3 pr-12 text-white placeholder-[#808080] outline-none
+                       transition-all duration-300 caret-[#00eaff]
+                       hover:bg-white/[0.08] hover:border-[rgba(0,234,255,0.5)]
+                       focus:border-[#00eaff] focus:shadow-[0_0_8px_rgba(0,234,255,0.3)]" />
+              <button
+                type="button"
+                (click)="togglePasswordVisibility()"
+                class="absolute right-3 top-1/2 -translate-y-1/2
+                       text-[#b0b0b0] hover:text-[#00eaff] transition-colors duration-300
+                       bg-transparent border-none cursor-pointer p-1 text-lg leading-none">
+                {{ passwordVisible ? '🙈' : '👁️' }}
+              </button>
+            </div>
+            <span
+              *ngIf="login.get('password')?.touched && login.get('password')?.hasError('required')"
+              class="text-[#ff4444] text-[0.85rem]">
+              Password is required.
+            </span>
+            <span
+              *ngIf="login.get('password')?.touched && login.get('password')?.hasError('pattern')"
+              class="text-[#ff4444] text-[0.85rem]">
+              Password must have uppercase, lowercase, number &amp; special character (min 8 chars).
+            </span>
+          </div>
+
+          <!-- Submit + Register Link -->
+          <div class="w-full max-w-[380px] flex flex-col items-center gap-6 mt-2">
+            <button
+              type="submit"
+              [disabled]="login.invalid"
+              class="w-full py-3.5 px-6 bg-gradient-to-r from-[#0066ff] to-[#00ccff]
+                     text-white font-semibold text-[1rem] tracking-wide border-none
+                     rounded-[10px] cursor-pointer transition-all duration-300
+                     shadow-[0_4px_15px_rgba(0,102,255,0.3)]
+                     hover:shadow-[0_6px_25px_rgba(0,234,255,0.5)]
+                     hover:-translate-y-0.5
+                     disabled:opacity-50 disabled:cursor-not-allowed
+                     disabled:shadow-none disabled:transform-none
+                     max-sm:py-3 max-sm:text-[0.95rem]">
+              Login
+            </button>
+
+            <p class="text-[#b0b0b0] text-[0.95rem] text-center m-0 max-sm:text-[0.9rem]">
+              Don't have an account?
+              <a href="register"
+                 class="text-[#00eaff] font-semibold no-underline transition-colors duration-300
+                        relative ml-1 hover:text-[#0066ff]
+                        after:absolute after:w-0 after:h-[2px] after:bottom-[-2px] after:left-0
+                        after:bg-gradient-to-r after:from-[#00eaff] after:to-[#0066ff]
+                        after:transition-all after:duration-300 hover:after:w-full">
+                Register here
+              </a>
+            </p>
+          </div>
+
+        </div>
+      </form>
+
+    </div>
+  </div>
+</ion-content>

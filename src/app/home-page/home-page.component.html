@@ -1,0 +1,265 @@
+<ion-content [fullscreen]="true">
+  <div class="min-h-screen bg-[#0a0a14] text-white pb-28">
+
+    <!-- ══════════════════════════════════════
+         MAP / HERO AREA
+    ══════════════════════════════════════ -->
+    <div class="relative h-[42vh] min-h-[280px] bg-[#0a0a14] overflow-hidden">
+
+      <!-- Dark map grid -->
+      <div class="absolute inset-0 bg-[#0d1117]"
+           style="background-image:
+             linear-gradient(rgba(0,217,255,0.04) 1px, transparent 1px),
+             linear-gradient(90deg, rgba(0,217,255,0.04) 1px, transparent 1px);
+             background-size: 40px 40px;">
+      </div>
+
+      <!-- Glow blobs -->
+      <div class="absolute top-[-60px] left-[-60px] w-[260px] h-[260px] rounded-full pointer-events-none"
+           style="background: radial-gradient(circle, rgba(0,153,255,0.18), transparent)">
+      </div>
+      <div class="absolute bottom-[-40px] right-[-40px] w-[210px] h-[210px] rounded-full pointer-events-none"
+           style="background: radial-gradient(circle, rgba(0,234,255,0.13), transparent)">
+      </div>
+
+      <!-- Road lines -->
+      <div class="absolute inset-0 opacity-[0.08] pointer-events-none">
+        <div class="absolute top-[30%] left-0 right-0 h-[2px] bg-[#00d9ff]"></div>
+        <div class="absolute top-[58%] left-0 right-0 h-px bg-[#0099ff]"></div>
+        <div class="absolute top-[78%] left-0 right-0 h-px bg-[#00d9ff]"></div>
+        <div class="absolute left-[25%] top-0 bottom-0 w-px bg-[#00d9ff]"></div>
+        <div class="absolute left-[58%] top-0 bottom-0 w-px bg-[#0099ff]"></div>
+        <div class="absolute left-[82%] top-0 bottom-0 w-px bg-[#00d9ff]"></div>
+      </div>
+
+      <!-- Location pulse -->
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
+        <div class="relative flex items-center justify-center">
+          <div class="absolute w-20 h-20 rounded-full bg-[#00d9ff]/[0.07] animate-ping"></div>
+          <div class="absolute w-12 h-12 rounded-full bg-[#00d9ff]/[0.12] animate-pulse"></div>
+          <div class="w-5 h-5 rounded-full bg-[#00d9ff] border-[3px] border-white z-10
+                      shadow-[0_0_24px_rgba(0,217,255,0.9)]">
+          </div>
+        </div>
+      </div>
+
+      <!-- Top brand bar -->
+      <div class="absolute top-0 left-0 right-0 px-4 pt-10 pb-4 z-20
+                  bg-gradient-to-b from-[#0a0a14]/95 via-[#0a0a14]/50 to-transparent">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[24px] font-extrabold text-[#00d9ff] tracking-tight
+                         drop-shadow-[0_0_12px_rgba(0,217,255,0.5)]">
+              DriveYou
+            </span>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <div class="w-1.5 h-1.5 rounded-full bg-[#00d9ff] animate-pulse"></div>
+              <span class="text-[11px] text-white/50 font-medium">Locating you...</span>
+            </div>
+          </div>
+          <div class="w-9 h-9 rounded-full bg-[#1a1f3a] border-2 border-[#00d9ff]/30
+                      flex items-center justify-center text-[16px]
+                      shadow-[0_4px_12px_rgba(0,0,0,0.4)]">
+            👤
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom fade -->
+      <div class="absolute bottom-0 left-0 right-0 h-20 pointer-events-none
+                  bg-gradient-to-t from-[#0a0a14] to-transparent">
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+         SCROLLABLE BODY
+    ══════════════════════════════════════ -->
+    <div class="bg-[#0a0a14] px-4 pb-8 -mt-6 relative z-10">
+
+      <!-- ── Search Bar ── -->
+      <div class="mb-6">
+        <a routerLink="/owner/book"
+           class="flex items-center gap-3 bg-[#1a1f3a] border-2 border-[#00d9ff]/25
+                  rounded-2xl px-4 py-3.5 no-underline
+                  shadow-[0_4px_24px_rgba(0,217,255,0.1)]
+                  transition-all duration-200 active:scale-[0.98]">
+          <div class="w-8 h-8 rounded-full bg-[#00d9ff]/10 flex items-center
+                      justify-center flex-shrink-0">
+            <svg class="w-[18px] h-[18px] text-[#00d9ff]" fill="none"
+                 stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.35-4.35"/>
+            </svg>
+          </div>
+          <span class="text-white/40 text-[15px] font-medium flex-1">
+            Where do you want to go?
+          </span>
+          <div class="w-2 h-2 rounded-full bg-[#00d9ff] animate-pulse flex-shrink-0"></div>
+        </a>
+      </div>
+
+      <!-- ── Quick Actions ── -->
+      <div class="mb-6">
+        <p class="text-[11px] font-extrabold text-white/35 uppercase tracking-[0.15em] mb-3 px-0.5">
+          Quick Actions
+        </p>
+
+        <!-- Vehicle Owner Card (full width — only active card for owner app) -->
+        <a routerLink="/owner/book"
+           class="relative bg-gradient-to-br from-[#1a1f3a] to-[#0d1020]
+                  border border-[#00d9ff]/20 rounded-2xl p-5 overflow-hidden
+                  no-underline flex items-center gap-4
+                  transition-all duration-200 active:scale-[0.98]
+                  shadow-[0_6px_20px_rgba(0,217,255,0.07)]">
+          <div class="absolute top-0 right-0 w-32 h-32 rounded-full pointer-events-none
+                      -translate-y-10 translate-x-10"
+               style="background: radial-gradient(circle, rgba(0,153,255,0.18), transparent)">
+          </div>
+          <div class="text-[44px] leading-none flex-shrink-0">🚗</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-[15px] font-bold text-[#00d9ff] m-0 mb-1 leading-tight">
+              Vehicle Owner
+            </p>
+            <p class="text-[12px] text-white/45 m-0 leading-snug">
+              Need someone to drive your vehicle? Book a professional driver instantly.
+            </p>
+            <div class="mt-2.5 inline-flex items-center gap-1 text-[10px] font-extrabold
+                        text-[#00d9ff] bg-[#00d9ff]/10 px-2.5 py-1 rounded-full
+                        border border-[#00d9ff]/20 tracking-wide">
+              BOOK A DRIVER →
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- ── Why DriveYou — 3-col feature tiles ── -->
+      <div class="mb-6">
+        <p class="text-[11px] font-extrabold text-white/35 uppercase tracking-[0.15em] mb-3 px-0.5">
+          Why DriveYou?
+        </p>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div *ngFor="let f of featureCards"
+               class="bg-[#1a1f3a] border border-[#2a3556] rounded-xl px-2 py-3.5 text-center
+                      transition-all duration-200 active:scale-[0.96]">
+            <div class="text-[22px] mb-1.5 leading-none">{{ f.icon }}</div>
+            <p class="text-[11px] font-bold text-[#00d9ff] leading-tight m-0 mb-0.5">
+              {{ f.title }}
+            </p>
+            <p class="text-[10px] text-white/38 leading-snug m-0">
+              {{ f.sub }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── How It Works ── -->
+      <div class="mb-6">
+        <p class="text-[11px] font-extrabold text-white/35 uppercase tracking-[0.15em] mb-3 px-0.5">
+          How It Works
+        </p>
+
+        <div class="flex flex-col gap-2.5">
+          <div *ngFor="let step of steps; let i = index"
+               class="flex items-center gap-3.5 bg-[#1a1f3a] border border-[#2a3556]
+                      rounded-xl px-4 py-3.5">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#0099ff] to-[#00d9ff]
+                        flex items-center justify-center text-[14px] font-black text-white
+                        flex-shrink-0 shadow-[0_3px_12px_rgba(0,153,255,0.45)]">
+              {{ i + 1 }}
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-[13px] font-bold text-white m-0 leading-tight">
+                {{ step.title }}
+              </p>
+              <p class="text-[11px] text-white/42 m-0 mt-0.5 leading-snug">
+                {{ step.desc }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Footer ── -->
+      <div class="bg-[#1a1f3a] rounded-2xl px-5 py-4 text-center
+                  border border-[#2a3556]">
+        <p class="text-[12px] text-white/35 m-0">
+          &copy; 2024 DriveYou. All rights reserved.
+        </p>
+        <p class="text-[11px] text-white/20 m-0 mt-0.5">
+          Professional Driver Booking Service
+        </p>
+      </div>
+
+    </div>
+  </div>
+</ion-content>
+
+<!-- ══════════════════════════════════════
+     BOTTOM NAVIGATION BAR
+══════════════════════════════════════ -->
+<ion-footer class="ion-no-border">
+  <div class="flex items-stretch bg-[#1a1f3a] border-t-2 border-[#2a3556]">
+
+    <!-- Home -->
+    <a routerLink="/"
+       routerLinkActive="nav-active"
+       [routerLinkActiveOptions]="{exact: true}"
+       class="nav-tab">
+      <svg class="nav-icon" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+      </svg>
+      <span class="nav-label">Home</span>
+    </a>
+
+    <!-- Book -->
+    <a routerLink="/owner/book"
+       routerLinkActive="nav-active"
+       class="nav-tab">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2"
+           viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M12 8v4l3 3"/>
+      </svg>
+      <span class="nav-label">Book</span>
+    </a>
+
+    <!-- My Trips -->
+    <a routerLink="/owner/trips"
+       routerLinkActive="nav-active"
+       class="nav-tab">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2"
+           viewBox="0 0 24 24">
+        <rect x="2" y="7" width="20" height="14" rx="2"/>
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+      </svg>
+      <span class="nav-label">My Trips</span>
+    </a>
+
+    <!-- Login -->
+    <a routerLink="/user-login"
+       routerLinkActive="nav-active"
+       class="nav-tab">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2"
+           viewBox="0 0 24 24">
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+        <polyline points="10 17 15 12 10 7"/>
+        <line x1="15" y1="12" x2="3" y2="12"/>
+      </svg>
+      <span class="nav-label">Login</span>
+    </a>
+
+    <!-- Sign Up -->
+    <a routerLink="/register"
+       routerLinkActive="nav-active"
+       class="nav-tab">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2"
+           viewBox="0 0 24 24">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span class="nav-label">Sign Up</span>
+    </a>
+
+  </div>
+</ion-footer>

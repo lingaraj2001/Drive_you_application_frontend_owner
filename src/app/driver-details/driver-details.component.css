@@ -1,0 +1,56 @@
+/* ============================================================
+   Minimal CSS — only what Tailwind 3.4.1 cannot express.
+   All other styles live as utility classes in the HTML.
+   ============================================================ */
+
+/* 1. Ion Content background (CSS custom property — not a Tailwind target) */
+ion-content.driver-page-bg {
+  --background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%);
+}
+
+/* 2. Ion Content safe-area padding for notch / home-bar support */
+ion-content::part(scroll) {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 3. Keyframe for the card entrance animation used via animate-[fadeInUp_...] */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* 4. Date input — needs color-scheme:dark so the browser picker is dark */
+.date-input {
+  color-scheme: dark;
+}
+.date-input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+/* 5. Number input — remove native spin-buttons (Tailwind has no utility for this) */
+.no-spinner::-webkit-inner-spin-button,
+.no-spinner::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.no-spinner { -moz-appearance: textfield; }
+
+/* 6. Select — custom SVG arrow (appearance:none removes the native one) */
+.select-arrow {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2300eaff' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+/* 7. Autofill override — browsers inject their own bg/text colour */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0px 1000px #1a1a2e inset !important;
+  transition: background-color 5000s ease-in-out 0s;
+}

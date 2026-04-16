@@ -1,0 +1,181 @@
+<ion-content class="driver-page-bg">
+  <div class="min-h-screen flex items-center justify-center px-4 py-10 relative overflow-hidden">
+
+    <!-- Glow top-right -->
+    <div class="pointer-events-none absolute top-0 right-0 w-72 h-72 rounded-full -translate-y-1/3 translate-x-1/3"
+      style="background: radial-gradient(circle, rgba(0,234,255,0.12), transparent);"></div>
+    <!-- Glow bottom-left -->
+    <div class="pointer-events-none absolute bottom-0 left-0 w-64 h-64 rounded-full translate-y-1/3 -translate-x-1/3"
+      style="background: radial-gradient(circle, rgba(0,102,255,0.09), transparent);"></div>
+
+    <!-- Card -->
+    <div class="w-full max-w-2xl rounded-2xl overflow-hidden z-10 animate-[fadeInUp_0.6s_ease_both]"
+      style="background: linear-gradient(135deg,#16213e,#1a1a2e); border: 2px solid #00eaff; box-shadow: 0 20px 60px rgba(0,234,255,0.2);">
+
+      <!-- Header -->
+      <div class="px-8 py-7 text-center"
+        style="background: linear-gradient(90deg,#0066ff,#00ccff);">
+        <h1 class="text-2xl font-bold tracking-widest text-white m-0">🚘 DRIVER DETAILS FORM</h1>
+      </div>
+
+      <!-- Form Body -->
+      <div class="px-6 py-8 md:px-10">
+        <form [formGroup]="driver_details_form" (ngSubmit)="driver_details_update()"
+          class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+          <!-- Address -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-[0.78rem] font-semibold uppercase tracking-wide text-gray-400">Address</label>
+            <input type="text" formControlName="driver_address" placeholder="Enter your full address"
+              class="w-full bg-white/5 border border-[rgba(0,234,255,0.3)] rounded-xl px-3.5 py-3 text-white text-sm placeholder-gray-600 outline-none transition-all duration-200 focus:border-[#00eaff] focus:shadow-[0_0_10px_rgba(0,234,255,0.25)] hover:bg-white/[0.08] hover:border-[rgba(0,234,255,0.5)] caret-[#00eaff]" />
+            <span class="text-[0.75rem] text-red-400"
+              *ngIf="driver_details_form.get('driver_address')?.invalid && driver_details_form.get('driver_address')?.touched">
+              Address is required.
+            </span>
+          </div>
+
+          <!-- Driving License No -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-[0.78rem] font-semibold uppercase tracking-wide text-gray-400">
+              Driving License No. <span class="text-[0.7rem] normal-case text-gray-500">(No spaces)</span>
+            </label>
+            <input type="text" formControlName="driver_license_no" placeholder="e.g. KA0512345678901"
+              (input)="toUpperCase('driver_license_no')"
+              class="w-full bg-white/5 border border-[rgba(0,234,255,0.3)] rounded-xl px-3.5 py-3 text-white text-sm placeholder-gray-600 outline-none uppercase transition-all duration-200 focus:border-[#00eaff] focus:shadow-[0_0_10px_rgba(0,234,255,0.25)] hover:bg-white/[0.08] hover:border-[rgba(0,234,255,0.5)] caret-[#00eaff]" />
+            <span class="text-[0.75rem] text-red-400"
+              *ngIf="driver_details_form.get('driver_license_no')?.hasError('required') && driver_details_form.get('driver_license_no')?.touched">
+              License number is required.
+            </span>
+            <span class="text-[0.75rem] text-red-400"
+              *ngIf="driver_details_form.get('driver_license_no')?.hasError('pattern') && driver_details_form.get('driver_license_no')?.touched">
+              Invalid format. Use 2 letters + 13 digits.
+            </span>
+          </div>
+
+          <!-- License Expiry Date -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-[0.78rem] font-semibold uppercase tracking-wide text-gray-400">License Expiry Date</label>
+            <input type="date" formControlName="license_expiry_date"
+              class="date-input w-full bg-white/5 border border-[rgba(0,234,255,0.3)] rounded-xl px-3.5 py-3 text-white text-sm outline-none transition-all duration-200 focus:border-[#00eaff] focus:shadow-[0_0_10px_rgba(0,234,255,0.25)] hover:bg-white/[0.08] hover:border-[rgba(0,234,255,0.5)]" />
+            <span class="text-[0.75rem] text-red-400"
+              *ngIf="driver_details_form.get('license_expiry_date')?.invalid && driver_details_form.get('license_expiry_date')?.touched">
+              Expiry date is required.
+            </span>
+          </div>
+
+          <!-- License Image Upload -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-[0.78rem] font-semibold uppercase tracking-wide text-gray-400">Upload License Image</label>
+            <label class="flex items-center gap-3 bg-white/5 border border-[rgba(0,234,255,0.3)] rounded-xl px-3.5 py-2.5 cursor-pointer transition-all duration-200 hover:bg-white/[0.08] hover:border-[rgba(0,234,255,0.5)] overflow-hidden">
+              <span class="flex-shrink-0 px-3.5 py-1.5 rounded-md text-white text-[0.8rem] font-semibold"
+                style="background: linear-gradient(90deg,#0066ff,#00ccff);">Choose File</span>
+              <span class="text-gray-500 text-sm truncate" id="file-name-display">No file chosen</span>
+              <input type="file" accept="image/*" class="hidden"
+                (change)="onFileSelected($event); updateFileName($event)" />
+            </label>
+          </div>
+
+          <!-- Experience -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-[0.78rem] font-semibold uppercase tracking-wide text-gray-400">Driving Experience (years)</label>
+            <input type="number" formControlName="experience_years" placeholder="e.g. 5"
+              class="no-spinner w-full bg-white/5 border border-[rgba(0,234,255,0.3)] rounded-xl px-3.5 py-3 text-white text-sm placeholder-gray-600 outline-none transition-all duration-200 focus:border-[#00eaff] focus:shadow-[0_0_10px_rgba(0,234,255,0.25)] hover:bg-white/[0.08] hover:border-[rgba(0,234,255,0.5)] caret-[#00eaff]" />
+            <span class="text-[0.75rem] text-red-400"
+              *ngIf="driver_details_form.get('experience_years')?.invalid && driver_details_form.get('experience_years')?.touched">
+              Experience field is required.
+            </span>
+          </div>
+
+          <!-- Availability Status -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-[0.78rem] font-semibold uppercase tracking-wide text-gray-400">Availability Status</label>
+            <select formControlName="availability_status"
+              class="select-arrow w-full bg-white/5 border border-[rgba(0,234,255,0.3)] rounded-xl px-3.5 py-3 text-white text-sm outline-none transition-all duration-200 focus:border-[#00eaff] focus:shadow-[0_0_10px_rgba(0,234,255,0.25)] hover:bg-white/[0.08] hover:border-[rgba(0,234,255,0.5)] cursor-pointer appearance-none">
+              <option value="" disabled class="bg-[#1a1a2e]">Select availability</option>
+              <option value="Full-Time" class="bg-[#1a1a2e]">Full-Time</option>
+              <option value="Part-Time" class="bg-[#1a1a2e]">Part-Time</option>
+            </select>
+            <span class="text-[0.75rem] text-red-400"
+              *ngIf="driver_details_form.get('availability_status')?.invalid && driver_details_form.get('availability_status')?.touched">
+              Please select availability.
+            </span>
+          </div>
+
+          <!-- State -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-[0.78rem] font-semibold uppercase tracking-wide text-gray-400">Select State</label>
+            <select formControlName="state" (change)="get_cities()"
+              class="select-arrow w-full bg-white/5 border border-[rgba(0,234,255,0.3)] rounded-xl px-3.5 py-3 text-white text-sm outline-none transition-all duration-200 focus:border-[#00eaff] focus:shadow-[0_0_10px_rgba(0,234,255,0.25)] hover:bg-white/[0.08] hover:border-[rgba(0,234,255,0.5)] cursor-pointer appearance-none">
+              <option value="" disabled class="bg-[#1a1a2e]">Select your state</option>
+              <option *ngFor="let s of states_lists" [value]="s.id" class="bg-[#1a1a2e]">{{ s.state_name }}</option>
+            </select>
+            <span class="text-[0.75rem] text-red-400"
+              *ngIf="driver_details_form.get('state')?.invalid && driver_details_form.get('state')?.touched">
+              Select your state.
+            </span>
+          </div>
+
+          <!-- City -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-[0.78rem] font-semibold uppercase tracking-wide text-gray-400">Select City</label>
+            <select formControlName="city"
+              class="select-arrow w-full bg-white/5 border border-[rgba(0,234,255,0.3)] rounded-xl px-3.5 py-3 text-white text-sm outline-none transition-all duration-200 focus:border-[#00eaff] focus:shadow-[0_0_10px_rgba(0,234,255,0.25)] hover:bg-white/[0.08] hover:border-[rgba(0,234,255,0.5)] cursor-pointer appearance-none">
+              <option value="" disabled class="bg-[#1a1a2e]">Select your city</option>
+              <option *ngFor="let c of city_lists" [value]="c.id" class="bg-[#1a1a2e]">{{ c.city_name }}</option>
+            </select>
+            <span class="text-[0.75rem] text-red-400"
+              *ngIf="driver_details_form.get('city')?.invalid && driver_details_form.get('city')?.touched">
+              Select your city.
+            </span>
+          </div>
+
+          <!-- Vehicle Type -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-[0.78rem] font-semibold uppercase tracking-wide text-gray-400">Select Vehicle Type</label>
+            <select formControlName="vehicle_type"
+              class="select-arrow w-full bg-white/5 border border-[rgba(0,234,255,0.3)] rounded-xl px-3.5 py-3 text-white text-sm outline-none transition-all duration-200 focus:border-[#00eaff] focus:shadow-[0_0_10px_rgba(0,234,255,0.25)] hover:bg-white/[0.08] hover:border-[rgba(0,234,255,0.5)] cursor-pointer appearance-none">
+              <option value="" disabled class="bg-[#1a1a2e]">Select vehicle type</option>
+              <option *ngFor="let v of vehicle_types" [value]="v.id" class="bg-[#1a1a2e]">{{ v.vehicle_type }}</option>
+            </select>
+            <span class="text-[0.75rem] text-red-400"
+              *ngIf="driver_details_form.get('vehicle_type')?.invalid && driver_details_form.get('vehicle_type')?.touched">
+              Select vehicle type.
+            </span>
+          </div>
+
+          <!-- Bank Account No -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-[0.78rem] font-semibold uppercase tracking-wide text-gray-400">Bank Account No.</label>
+            <input type="number" formControlName="bank_account_no" placeholder="Enter account number"
+              class="no-spinner w-full bg-white/5 border border-[rgba(0,234,255,0.3)] rounded-xl px-3.5 py-3 text-white text-sm placeholder-gray-600 outline-none transition-all duration-200 focus:border-[#00eaff] focus:shadow-[0_0_10px_rgba(0,234,255,0.25)] hover:bg-white/[0.08] hover:border-[rgba(0,234,255,0.5)] caret-[#00eaff]" />
+            <span class="text-[0.75rem] text-red-400"
+              *ngIf="driver_details_form.get('bank_account_no')?.invalid && driver_details_form.get('bank_account_no')?.touched">
+              Bank account number is required.
+            </span>
+          </div>
+
+          <!-- IFSC Code -->
+          <div class="flex flex-col gap-1.5">
+            <label class="text-[0.78rem] font-semibold uppercase tracking-wide text-gray-400">IFSC Code</label>
+            <input type="text" formControlName="ifsc_code" placeholder="e.g. SBIN0001234"
+              class="w-full bg-white/5 border border-[rgba(0,234,255,0.3)] rounded-xl px-3.5 py-3 text-white text-sm placeholder-gray-600 outline-none transition-all duration-200 focus:border-[#00eaff] focus:shadow-[0_0_10px_rgba(0,234,255,0.25)] hover:bg-white/[0.08] hover:border-[rgba(0,234,255,0.5)] caret-[#00eaff]" />
+            <span class="text-[0.75rem] text-red-400"
+              *ngIf="driver_details_form.get('ifsc_code')?.invalid && driver_details_form.get('ifsc_code')?.touched">
+              IFSC code is required.
+            </span>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="col-span-1 md:col-span-2 flex justify-center mt-4">
+            <button type="submit" [disabled]="driver_details_form.invalid"
+              class="w-full max-w-xs py-4 rounded-xl font-semibold text-lg text-white tracking-wide border-none transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed enabled:hover:-translate-y-0.5 enabled:hover:shadow-[0_6px_25px_rgba(0,234,255,0.45)]"
+              style="background: linear-gradient(90deg,#0066ff,#00ccff); box-shadow: 0 4px 15px rgba(0,102,255,0.35);">
+              Submit Details
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</ion-content>

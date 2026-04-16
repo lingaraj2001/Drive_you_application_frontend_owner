@@ -1,0 +1,9 @@
+/* Pop-in entry animation — matches original fadeIn scale effect */
+@keyframes popIn {
+  from { transform: scale(0.8); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+.animate-popIn {
+  animation: popIn 0.3s ease-in-out both;
+}

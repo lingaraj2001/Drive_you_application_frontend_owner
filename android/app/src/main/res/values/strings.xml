@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">owner_mobile_app</string>
+    <string name="title_activity_main">owner_mobile_app</string>
+    <string name="package_name">com.owner_mobile_app.app</string>
+    <string name="custom_url_scheme">com.owner_mobile_app.app</string>
+</resources>

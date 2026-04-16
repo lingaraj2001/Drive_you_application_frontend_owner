@@ -1,0 +1,61 @@
+/*
+  home-page.component.css — Owner App
+*/
+
+ion-content {
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --background: #0a0a14;
+}
+
+ion-footer {
+  --background: #1a1f3a;
+}
+
+/* ── Bottom Nav Tab ── */
+.nav-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 4px 14px;
+  color: rgba(255, 255, 255, 0.28);
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-tab:active {
+  transform: scale(0.88);
+}
+
+.nav-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  transition: filter 0.2s ease;
+}
+
+.nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+/* ── Active Tab ── */
+.nav-active {
+  color: #00d9ff !important;
+}
+
+.nav-active .nav-icon {
+  filter: drop-shadow(0 0 7px rgba(0, 217, 255, 0.7));
+}
+
+.nav-active .nav-label {
+  font-weight: 800;
+}
